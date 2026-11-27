@@ -66,13 +66,14 @@ export function createMapDiorama(plan: PlanDimensions, resources: DisposalRegist
   for (const [index, [x, y]] of TREES.entries()) {
     const point = projectToPlanPlane({ x: x / 960, y: y / 640 }, plan);
     const size = 0.85 + index % 4 * 0.1;
+    const shore = x === 627 || x === 598;
     transform.rotation.set(0, index * 0.7, 0);
     transform.position.set(point.x, 0.12, point.z);
     transform.scale.set(0.045, 0.24, 0.045);
     transform.updateMatrix();
     trunks.setMatrixAt(index, transform.matrix);
-    transform.position.y = 0.29 * size;
-    transform.scale.set(0.17 * size, 0.22 * size, 0.17 * size);
+    transform.position.y = (shore ? 0.26 : 0.29) * size;
+    transform.scale.set((shore ? 0.21 : 0.17) * size, (shore ? 0.16 : 0.22) * size, 0.17 * size);
     transform.updateMatrix();
     crowns.setMatrixAt(index, transform.matrix);
     transform.rotation.set(0, 0, 0);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Box3, DoubleSide, InstancedMesh, Mesh, MeshLambertMaterial, Vector3 } from "three";
+import { Box3, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, Vector3 } from "three";
 import { createMapDiorama } from "../../../src/scripts/map/diorama";
 import { createDisposalRegistry } from "../../../src/scripts/map/lifecycle";
 import danceTemple from "../../../src/content/pois/dance-temple.json";
@@ -8,6 +8,31 @@ import alchemyCircle from "../../../src/content/pois/alchemy-circle.json";
 const PLAN = { width: 10, depth: 20 / 3 };
 
 describe("schematic diorama", () => {
+  it("keeps the two shore trees anchored with low, broad crowns", () => {
+    const resources = createDisposalRegistry();
+    const trees = createMapDiorama(PLAN, resources).getObjectByName("tree-crowns") as InstancedMesh;
+    const matrix = new Matrix4();
+    const shore = [[627, 315], [598, 329]];
+    const found = [];
+    for (let index = 0; index < trees.count; index++) {
+      trees.getMatrixAt(index, matrix);
+      const position = new Vector3().setFromMatrixPosition(matrix);
+      const scale = new Vector3().setFromMatrixScale(matrix);
+      const onShore = shore.some(([x, y]) => Math.hypot(
+        position.x - (x! / 960 - 0.5) * PLAN.width,
+        position.z - (y! / 640 - 0.5) * PLAN.depth,
+      ) < 0.001);
+      if (onShore) found.push(scale);
+      else expect(scale.y).toBeGreaterThan(scale.x);
+    }
+    expect(found).toHaveLength(shore.length);
+    for (const scale of found) {
+      expect(scale.x).toBeGreaterThan(scale.y);
+      expect(scale.x).toBeLessThan(0.24);
+    }
+    resources.dispose();
+  });
+
   it("keeps the slab below the texture and all decoration within the plan footprint", () => {
     const resources = createDisposalRegistry();
     const group = createMapDiorama(PLAN, resources);

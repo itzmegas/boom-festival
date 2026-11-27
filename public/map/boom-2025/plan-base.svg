@@ -15,6 +15,17 @@
       <stop offset="1" stop-color="#d6bc8e"/>
     </radialGradient>
     <path id="lake" d="M696 272C741 251 815 253 861 285C899 312 913 353 892 395C872 433 812 449 755 434C702 421 660 384 651 343C644 311 663 287 696 272Z"/>
+    <clipPath id="lake-interior"><use href="#lake"/></clipPath>
+    <radialGradient id="shore-pilot-fade">
+      <stop offset=".35" stop-color="white"/>
+      <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <mask id="shore-pilot-water">
+      <ellipse cx="681" cy="384" rx="105" ry="78" fill="url(#shore-pilot-fade)"/>
+    </mask>
+    <mask id="shore-pilot-trail">
+      <ellipse cx="661" cy="414" rx="124" ry="72" fill="url(#shore-pilot-fade)"/>
+    </mask>
     <path id="camping" d="M399 492C450 465 509 470 562 480C626 489 670 468 718 490L788 542C757 580 674 606 584 598C504 606 438 584 393 554C379 532 382 510 399 492Z"/>
     <clipPath id="camping-clip"><use href="#camping"/></clipPath>
     <g id="tree">
@@ -87,6 +98,13 @@
 
   <use href="#lake" fill="#d3c39d" stroke="#d3c39d" stroke-width="20"/>
   <use href="#lake" fill="url(#water)" stroke="#e6ddbd" stroke-width="4"/>
+  <g mask="url(#shore-pilot-water)">
+    <g clip-path="url(#lake-interior)" fill="none">
+      <use href="#lake" stroke="#93beba" stroke-width="31"/>
+      <use href="#lake" stroke="#b9d0bf" stroke-width="13"/>
+    </g>
+    <use href="#lake" fill="none" stroke="#f0e3c3" stroke-width="3"/>
+  </g>
   <g fill="none" stroke="#d2e5df" stroke-width="2" stroke-linecap="round" opacity="0.65">
     <path d="M801 307q20-7 38 1 M818 324q24-7 44 1"/>
     <path d="M724 394q22 8 46 3 M792 412q27 6 50-5"/>
@@ -95,6 +113,10 @@
 
   <use href="#paths" stroke="#ccb58c" stroke-width="20"/>
   <use href="#paths" stroke="#f1e5c9" stroke-width="12"/>
+  <g mask="url(#shore-pilot-trail)">
+    <use href="#paths" stroke="#957747" stroke-width="22"/>
+    <use href="#paths" stroke="#fbebc8" stroke-width="12"/>
+  </g>
 
   <g>
     <use href="#tree" x="140" y="123"/><use href="#tree" x="170" y="146"/>
