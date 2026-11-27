@@ -1,20 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { cameraState, markerPoint, projectPoints } from "./map-helpers";
 
-test("raised tree crowns render above the intact plan texture", async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  await expect(page.locator("[data-map-enhancement]")).toHaveAttribute("data-webgl", "ready");
+async function sampleMapPixels(page: Page, schematicPoints: [x: number, y: number, elevation: number][]) {
   const canvas = page.locator("canvas");
-  // This crown is well away from every marker and above its flat SVG counterpart.
-  const points = await projectPoints(page, [
-    [(906 / 960 - 0.5) * 10, 0.4, (241 / 640 - 0.5) * 20 / 3],
-    [(850 / 960 - 0.5) * 10, 0, (345 / 640 - 0.5) * 20 / 3],
-  ]);
+  const points = await projectPoints(page, schematicPoints.map(([x, y, elevation]) =>
+    [(x / 960 - 0.5) * 10, elevation, (y / 640 - 0.5) * 20 / 3]));
   const box = await canvas.boundingBox();
   if (!box) throw new Error("Expected diorama canvas");
   const screenshot = await canvas.screenshot();
-  const pixels = await page.evaluate(async ({ encoded, samples }) => {
+  return page.evaluate(async ({ encoded, samples }) => {
     const image = new Image();
     image.src = `data:image/png;base64,${encoded}`;
     await image.decode();
@@ -26,12 +20,34 @@ test("raised tree crowns render above the intact plan texture", async ({ page },
     context.drawImage(image, 0, 0);
     return samples.map(({ x, y }) => [...context.getImageData(Math.floor(x), Math.floor(y), 1, 1).data]);
   }, { encoded: screenshot.toString("base64"), samples: points.map(({ x, y }) => ({ x: x - box.x, y: y - box.y })) });
-  const [foliage, lake] = pixels;
+}
+
+test("raised tree crowns render above the intact plan texture", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(page.locator("[data-map-enhancement]")).toHaveAttribute("data-webgl", "ready");
+  // This crown is well away from every marker and above its flat SVG counterpart.
+  const [foliage, lake] = await sampleMapPixels(page, [[906, 241, 0.4], [850, 345, 0]]);
   expect(foliage![1]).toBeGreaterThan(foliage![0]!);
   expect(foliage![1]).toBeGreaterThan(foliage![2]!);
   expect(lake![2]).toBeGreaterThan(lake![0]! + 20);
   expect(lake![1]).toBeGreaterThan(lake![0]! + 20);
   await page.screenshot({ path: testInfo.outputPath("isometric-diorama-desktop.png") });
+});
+
+test("the southwest shore separates the trail from the water with a planted bank", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(page.locator("[data-map-enhancement]")).toHaveAttribute("data-webgl", "ready");
+  await page.getByRole("button", { name: "Show markers" }).click();
+  const [trail, bank, water, ground] = await sampleMapPixels(page, [
+    [637, 406, 0], [651, 376, 0], [681, 379, 0], [602, 384, 0],
+  ]);
+  expect(bank![1]).toBeGreaterThan(bank![0]! + 5);
+  expect(bank![1]).toBeGreaterThan(bank![2]! + 15);
+  expect(trail![0]).toBeGreaterThan(bank![0]! + 35);
+  expect(water![2]).toBeGreaterThan(bank![2]! + 25);
+  expect(ground![0]).toBeGreaterThan(ground![1]! + 5);
 });
 
 for (const width of [1440, 390]) {

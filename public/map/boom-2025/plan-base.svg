@@ -96,6 +96,14 @@
     <path d="M399 576Q557 599 780 571"/>
   </g>
 
+  <g id="southwest-bank">
+    <path d="M593 332Q605 317 626 316Q641 317 647 340Q649 365 672 388Q688 405 717 422Q727 429 727 436Q708 435 692 425Q679 415 663 407Q643 400 637 381Q627 359 615 351Q605 343 593 332Z"
+      fill="#a5b584" fill-opacity=".9"/>
+    <path d="M608 334Q618 325 632 329L638 343Q627 341 622 346Z M639 360Q650 364 657 377L663 388Q649 384 643 372Z M674 396Q689 402 704 419Q690 414 680 407Z"
+      fill="#879a69"/>
+    <path d="M631 351Q638 355 643 364M650 386Q657 390 664 395"
+      fill="none" stroke="#c9cf9f" stroke-width="2" stroke-linecap="round"/>
+  </g>
   <use href="#lake" fill="#d3c39d" stroke="#d3c39d" stroke-width="20"/>
   <use href="#lake" fill="url(#water)" stroke="#e6ddbd" stroke-width="4"/>
   <g mask="url(#shore-pilot-water)">
